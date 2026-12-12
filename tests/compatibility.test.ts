@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { farmFromBackup } from '../server/calculations.ts';
-import { makeBackup } from '../server/demo.ts';
+import { demoPlayer, makeBackup } from '../server/demo.ts';
 import { normalize } from '../server/normalize.ts';
 import { Store } from '../server/store.ts';
 import { percentage } from '../src/format.ts';
@@ -109,7 +109,7 @@ test('restart recalculates cached stats without fetching, changing sync time, or
   const store=new Store(':memory:');let collector:Collector|undefined;
   try {
     const backup=makeBackup(now);backup.game.epicResearch.push({id:'warp_shift',level:3});
-    store.set('account',{eid:'EI0000000000000000',interval:60,paused:false});
+    store.set('account',{eid:demoPlayer(0),interval:60,paused:false});
     const old=snapshot(backup,now);old.home!.metrics.capacity!.value=null;store.save(old,60);
     store.raw('backup',backup);store.raw('metadata',{});store.set('lastSuccess',now);
     const rows=store.db.prepare('SELECT count(*) AS n FROM samples').get()!.n;

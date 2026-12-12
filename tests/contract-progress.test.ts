@@ -93,7 +93,7 @@ test('local completion labels distinguish today, tomorrow and other dates', () =
   assert.doesNotMatch(completionTime(new Date(2026, 9, 21, 1).getTime(), today), /^(Today|Tomorrow)/);
 });
 
-import { makeBackup, makeCoop } from '../server/demo.ts';
+import { demoPlayer, makeBackup, makeCoop } from '../server/demo.ts';
 import { Collector } from '../server/collector.ts';
 import { Store } from '../server/store.ts';
 import { contractIdentity } from '../server/normalize.ts';
@@ -119,7 +119,7 @@ test('multiple co-ops and a solo farm collect and retain independent members, ru
     },
   }, () => clock);
   try {
-    collector.configure({ eid: 'EI0000000000000000', interval: 60, paused: false });
+    collector.configure({ eid: demoPlayer(0), interval: 60, paused: false });
     await collector.refresh();
     assert.equal(collector.view().snapshot?.contracts.length, 3);
     assert.equal(calls.length, 2);

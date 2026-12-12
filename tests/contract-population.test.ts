@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Store } from '../server/store.ts';
-import { makeBackup, makeCoop } from '../server/demo.ts';
+import { demoPlayer, makeBackup, makeCoop } from '../server/demo.ts';
 import { normalize, contractIdentity } from '../server/normalize.ts';
 
 const now = 1_800_000_000_000;
@@ -11,7 +11,7 @@ function snapshot(at: number, options: { failed?: boolean; relativeTime?: boolea
   if (options.relativeTime) for (const member of raw.contributors) member.farmInfo.timestamp = -332.5;
   if (options.population != null) raw.contributors[0].productionParams.farmPopulation = options.population;
   const { segment } = contractIdentity(backup.contracts.contracts[0]);
-  return normalize(backup, new Map([[segment, { raw, checkedAt: at }]]), new Map(options.failed ? [[segment, 'Unavailable']] : []), {}, 'EI0000000000000000', at);
+  return normalize(backup, new Map([[segment, { raw, checkedAt: at }]]), new Map(options.failed ? [[segment, 'Unavailable']] : []), {}, demoPlayer(0), at);
 }
 
 test('co-op populations without usable farm timestamps are recorded at check time', () => {

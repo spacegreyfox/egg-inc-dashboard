@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0
+
+- Redesigned all six pages with top navigation, compact contract rows, collapsible alerts and a full-width home growth chart. Home farm contains habitat and offline details, Stats groups lifetime totals, and History expands to show exact observations.
+- Tightened release checks to reject literal player IDs, including in filenames. The isolated demo and tests generate their own synthetic identifiers.
+- Added an Overview attention panel for collection issues, your shipping limits, contract pace and deadline risks, with keyboard-accessible links to the relevant run/details.
+- Added Population / Egg delivery rate comparison modes and last-reported production shares for all co-op members, using existing rate history with separate metric caches.
+- Added stale/paused/offline and missing/zero-rate handling. No migration or new upstream requests.
+- Added 15/30-minute and 3/6-hour population views, independent Overview zoom, finer population increments and time bounds fitted to actual readings.
+- Added saved-reading and spacing explanations while preserving collection gaps and reported values.
+
 ## 1.2.0
 
 - Added final-goal pace badges, anchored required rates, and finish margins on every contract card and selected detail panel. Amber begins at 90% time use, with stale/paused/offline and deadline states.

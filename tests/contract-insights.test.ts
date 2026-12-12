@@ -4,7 +4,7 @@ import { contractPace, type EstimateContext } from '../src/contract-progress.ts'
 import { productionLimit, sortedProduction } from '../src/production.ts';
 import { rewardText } from '../src/rewards.ts';
 import { normalize, contractIdentity } from '../server/normalize.ts';
-import { makeBackup, makeCoop } from '../server/demo.ts';
+import { demoPlayer, makeBackup, makeCoop } from '../server/demo.ts';
 import { Store } from '../server/store.ts';
 import type { Contract, Member } from '../shared/types.ts';
 import { metric } from '../server/calculations.ts';
@@ -52,7 +52,7 @@ test('passed estimates, expired deadlines and exact reported completion take pre
   c.metrics.delivered!.value=900;c.endsAt=null;assert.equal(contractPace(c,{...context,paused:true}).state,'complete');
 });
 function normalized(){const backup=makeBackup(now),raw=makeCoop(now),segment=contractIdentity(backup.contracts.contracts[0]).segment;
-  return {backup,raw,segment,read:()=>normalize(backup,new Map([[segment,{raw,checkedAt:now}]]),new Map(),{},'EI0000000000000000',now)};}
+  return {backup,raw,segment,read:()=>normalize(backup,new Map([[segment,{raw,checkedAt:now}]]),new Map(),{},demoPlayer(0),now)};}
 test('production normalizes per-chicken units without replacing authoritative delivery rates',()=>{
   const f=normalized();f.raw.contributors[0].productionParams={elr:2,farmPopulation:10,sr:15};
   const m=f.read().contracts[0]!.members[0]!;

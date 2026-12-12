@@ -31,3 +31,7 @@ The request-envelope behavior was informed by https://github.com/tylertms/ei_wor
 ## npm dependencies
 
 Runtime and development dependencies retain their own licenses, distributed through their npm packages. The locked dependency tree is in `package-lock.json`.
+
+## Interface assets
+
+The SVGs in `public/icons` are from [Tabler Icons](https://tabler.io/icons) 3.57.0, with adjusted colors and stroke widths. See the [MIT notice](public/icons/tabler-LICENSE.txt). The three decorative contract egg thumbnails are generated illustrations.

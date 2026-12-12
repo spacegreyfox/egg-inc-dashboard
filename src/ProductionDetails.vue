@@ -3,14 +3,16 @@ import { computed, ref } from 'vue';
 import type { Contract, Value } from '../shared/types.ts';
 import { productionLimit, sortedProduction } from './production.ts';
 import { age, full, short } from './format.ts';
-const props=defineProps<{contract:Contract;now:number}>();
+const props=defineProps<{contract:Contract;now:number;open?:boolean}>();
+const emit=defineEmits<{'update:open':[value:boolean]}>();
+function toggled(event:Event){emit('update:open',(event.currentTarget as HTMLDetailsElement).open);}
 const key=ref('laying'), direction=ref(-1);
 const members=computed(()=>sortedProduction(props.contract.members,key.value,direction.value));
 function sort(next:string){if(key.value===next)direction.value*=-1;else{key.value=next;direction.value=-1;}}
 const hourly=(value:Value|undefined)=>value==null?null:Number(value)*3600;
 </script>
 <template>
-  <details class="panel production-details">
+  <details id="production-details" class="panel production-details" :open="open" @toggle="toggled">
     <summary>Production details <span class="quiet">Laying versus shipping</span></summary>
     <p class="quiet">Current reported farm capacity, without future growth. Delivery rate remains authoritative. Response checked {{age(contract.checkedAt,now)}}.</p>
     <p v-if="!members.length" class="quiet">Production details appear when a co-op response is available.</p>

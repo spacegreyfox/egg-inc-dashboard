@@ -8,7 +8,7 @@ The server checks once a minute by default, with 2-minute and 5-minute options. 
 
 Reported totals remain authoritative. Calculated metrics use the actual purchased research, vehicles, train lengths, habitats, artifacts, stones, Eggs of Truth, recorded colleggtible milestones, and contract grade modifiers. Forecasts are separate:
 
-- The overview can display an **offline scenario** population for up to five minutes after the saved farm timestamp. It assumes you remained offline, and is bounded by silo duration, habitat capacity, and the earliest saved boost expiration. It is hidden if those prerequisites are unknown or an individual habitat is already full.
+- Home farm can display an **offline scenario** population for up to five minutes after the saved farm timestamp. It assumes you remained offline, and is bounded by silo duration, habitat capacity, and the earliest saved boost expiration. It is hidden if those prerequisites are unknown or an individual habitat is already full.
 - Contract completion estimates assume the current reported combined rate holds. Boosts, silo exhaustion, and future growth can change them. They never increment reported delivered totals.
 
 ## Data and history
@@ -23,7 +23,7 @@ Contract goal progress includes numbered flags at the actual egg targets. Reache
 
 ### Next-milestone estimates and multiple contracts
 
-Overview and Contracts show every active contract as a summary card, ordered by the earliest known deadline; unknown deadlines come last. Each card shows reported egg progress, the next unreached milestone, an estimated countdown and local completion time, the deadline, and the last successful co-op or backup check. Select a card to view its goals, population chart, and members. Selection is keyed by contract run, preserved through refreshes, and reset safely when a run disappears.
+Overview lists every active contract in deadline order, with unknown deadlines last. Each row shows delivered progress, the next milestone ETA and final pace. Focus or hover a row for exact totals, co-op, grade, local times and last check. Open it for detailed goals and rates, then switch runs with the Contracts selector. Selection follows the same run across refreshes. The three decorative egg illustrations can repeat and do not identify the in-game egg type.
 
 The next milestone and separately labeled final-goal estimate share the same calculation: remaining reported eggs divided by the combined reported delivery rate. Completion times are anchored to the reading, not the browser clock. Countdowns do not increase delivered totals or unlock goal flags. Estimates assume the last rate holds; future growth, boosts and player actions are not forecast.
 
@@ -33,7 +33,7 @@ The demo includes four independent synthetic contracts: two producing co-ops, a 
 
 ### Contract pace, rewards and production
 
-Every contract card and the selected final-goal panel assesses the **final goal**, separately from the next-milestone ETA. Required rate is remaining reported eggs divided by the time from the reading to the deadline. Current and required rates are shown in eggs/hour. Finish margin is the deadline minus the existing anchored final-goal estimate.
+Overview rows and the selected final-goal panel assess the **final goal**, separately from the next-milestone ETA. Required rate is remaining reported eggs divided by the time from the reading to the deadline. Current and required rates are shown in eggs/hour. Finish margin is the deadline minus the existing anchored final-goal estimate.
 
 “On track to finish” means estimated production time uses less than 90% of the time available at the reading. “Little margin” covers 90% through 100%, including exact deadline completion. “Behind pace” means more than 100%, or a zero reported rate with eggs remaining. Comparisons use unrounded values; the displayed required rate does not drift upward against unchanged totals. All reported goals reached is authoritative. These are constant-rate estimates, not promises about future growth, boosts, silo supply or player actions.
 
@@ -47,7 +47,7 @@ New optional metrics use the existing snapshot/history format without migration 
 
 ### Contract population comparison
 
-Contracts now includes a population chart for your farm (blue circles) and a selected co-op partner (red triangles), with 1-hour, 24-hour, 7-day and 30-day ranges. Both populations are read from the co-op response when supplied. Your earlier backup population history for the same contract run is also included. Solo contracts can show your saved farm before co-op membership exists. Larger co-ops have a partner selector.
+Contracts now includes a population chart for your farm (blue circles) and a selected co-op partner (red triangles), with 15-minute, 30-minute, 1-hour, 3-hour, 6-hour, 24-hour, 7-day and 30-day ranges. The default view is the last hour. Both populations are read from the co-op response when supplied. Your earlier backup population history for the same contract run is also included. Solo contracts can show your saved farm before co-op membership exists. Larger co-ops have a partner selector.
 
 The comparison graph shows population only. Habitat capacity, occupancy bars, and remaining space appear in the player summaries below it. A green “Habs full” badge appears in the player summary and member table only when known population reaches known capacity. Rounded numbers never determine full status; unknown capacity stays unavailable. The member table includes sortable habitat capacity and occupancy.
 
@@ -68,3 +68,17 @@ Replacing an account requires explicit acknowledgement and removes the previous 
 - Saved egg totals are labeled by backup index pending verification of the game’s array indexing. They are intentionally not assigned speculative egg labels.
 - History is not retroactively reconstructed. No notifications, auto-login startup, rocket tracker, artifact optimizer, full inventory browser, or Virtue planner is included.
 
+
+### Population chart detail
+
+Overview has its own population time-range control and shows only the current home-farm run. Both population charts offer minute/hour zooms, fit the time axis to the actual readings, and use population-axis increments precise enough to distinguish small changes on a large farm. Flat populations and single readings remain visible. History shows the saved-reading count and gaps. Overview shows change between the first and last observations in range, hiding the change across gaps and missing values. Zooming never fills missing observations, changes polling, or reconstructs earlier growth. Collection gaps and run boundaries remain marked.
+
+### Attention panel and co-op delivery history
+
+Overview now prioritizes your own production issues and contract risks. “Needs attention” uses the existing final-goal pace thresholds, reported shipping bottlenecks and freshness rules. It shows collection problems first, then urgent deadline/pace risks, warnings, and information; select the attention count to reveal the list. Paused collection and connection problems stay visible even with this list closed. Completed goals and full habitats do not produce warnings. Stale or unavailable data never becomes a live shipping or pace recommendation. Items link to Home farm, collection settings, the correct contract run, or its expanded Production details panel. No notification or gameplay action is performed.
+
+Contract comparisons have Population and Egg delivery rate modes, sharing the selected partner and time range. Rate history uses previously saved co-op member delivery reports, converts eggs/second to eggs/hour only for display, and keeps blue circles for you and red triangles for your partner. It does not substitute laying capacity, backup populations, or estimates. Population and rate histories have separate request caches; switching contracts or replayed runs resets comparison state. Rate charts start at zero and preserve collection gaps, missing values, source/check timestamps and isolated farm runs.
+
+The rate view also shows all members’ last reported eggs/hour and their share of the reported team rate. Shares are unavailable if any member’s rate is missing or the combined rate is zero; known zero rates remain visible. Collection failures, paused/offline status and old readings label retained shares as last reported. Member farm timestamps can differ within a co-op response. These percentages are calculated from reported rates, not delivered-egg totals or projections. View saved rates opens History with its native eggs/second values and existing CSV export.
+
+This update adds no game API requests or database migration. Existing historical rates can be plotted immediately when present, and missing earlier history is never reconstructed. Growth estimates, an event timeline, completed-contract archives and teammate-wide attention warnings remain outside this update.

@@ -1,6 +1,10 @@
 import type { Contract, Value } from '../shared/types.ts';
 
 export interface EstimateContext { now: number; interval: number; paused: boolean; connected: boolean; collectionError?: boolean; lastSuccess?: number | null }
+export function freshnessReason(at: number | null, context: EstimateContext, contractError?: string | null): string | null {
+  const threshold = Math.max(300000, (Number.isFinite(context.interval) && context.interval > 0 ? context.interval : 60) * 2000);
+  return !context.connected ? 'Disconnected' : context.paused ? 'Collection paused' : contractError ? 'Co-op request failed' : context.collectionError ? 'Collection request failed' : at != null && context.now - at > threshold ? 'Reading is stale' : null;
+}
 export interface MilestoneEstimate {
   goalNumber: number | null; target: number | null; remaining: number | null;
   observedAt: number | null; estimatedAt: number | null;
@@ -32,8 +36,7 @@ export function milestoneEstimate(contract: Contract, context: EstimateContext, 
   const target = mode === 'final' && fallbackTarget != null && fallbackTarget > 0 ? fallbackTarget : goal?.target ?? null;
   const deliveredAt = time(contract.metrics.delivered?.at), rateAt = time(contract.metrics.rate?.at);
   const observedAt = deliveredAt != null && rateAt != null ? Math.min(deliveredAt, rateAt) : deliveredAt;
-  const threshold = Math.max(300000, (Number.isFinite(context.interval) && context.interval > 0 ? context.interval : 60) * 2000);
-  const staleReason = !context.connected ? 'Disconnected' : context.paused ? 'Collection paused' : contract.error ? 'Co-op request failed' : context.collectionError ? 'Collection request failed' : observedAt != null && context.now - observedAt > threshold ? 'Reading is stale' : null;
+  const staleReason = freshnessReason(observedAt, context, contract.error);
   const result: MilestoneEstimate = {
     goalNumber: goal?.number ?? null, target, remaining: delivered != null && target != null ? Math.max(0, target - delivered) : null,
     observedAt, estimatedAt: null, state: 'unavailable', message: 'Milestone goals unavailable', staleReason, live: false, afterDeadline: false,

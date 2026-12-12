@@ -15,4 +15,4 @@ Before reporting a bug:
 
 `npm run privacy:check` inspects files eligible for a release. It is a guardrail, not a replacement for reviewing screenshots and attachments. Private runtime data is ignored by Git and never used to generate a release ZIP.
 
-The EIDs made of only zeroes, ones, or twos in tests and demo code are deliberately synthetic identifiers. They are not a player's saved account.
+The demo and tests generate repeated-digit placeholders at runtime. The release check rejects complete EIDs in filenames or file contents, including literal placeholders.

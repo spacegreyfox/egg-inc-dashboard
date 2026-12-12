@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const synthetic = new Set(['0', '1', '2'].map(digit => 'EI' + digit.repeat(16)));
 const excluded = new Set(['.git', 'node_modules', 'dist', 'data', 'releases', 'coverage']);
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -25,9 +24,9 @@ export function releaseFiles() {
 export function inspectReleaseFile(path, content) {
   const issues = [];
   if (/(^|\/)(data|node_modules|dist|releases|coverage|\.git|\.netlify)(\/|$)|(^|\/)\.env(?:\.|$)|\.(?:sqlite(?:-wal|-shm)?|db|log|csv|zip|pem|key)$|\.DS_Store$/i.test(path)) issues.push('private/runtime file');
-  const text = content.toString('utf8');
+  const text = path + '\n' + content.toString('utf8');
   if (/\/(?:Users|home)\/[\w.-]+\//.test(text) || /[A-Za-z]:\\Users\\[^\\]+\\/.test(text)) issues.push('local user path');
-  for (const match of text.matchAll(/\bEI\d{16}\b/gi)) if (!synthetic.has(match[0])) issues.push('non-synthetic game ID');
+  if (/EI[0-9]{16}/i.test(text)) issues.push('literal game ID');
   if (/\b(?:gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,})\b/.test(text) || /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(text)) issues.push('likely credential');
   return [...new Set(issues)];
 }
@@ -42,6 +41,6 @@ export function checkRelease() {
   return files.length;
 }
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
-  try { console.log(`Release privacy check passed: ${checkRelease()} files; no runtime data, local user paths, non-synthetic EIDs, or likely credentials.`); }
+  try { console.log(`Release privacy check passed: ${checkRelease()} files; no runtime data, local user paths, literal EIDs, or likely credentials.`); }
   catch (error) { console.error(error.message); process.exit(1); }
 }

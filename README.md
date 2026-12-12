@@ -4,7 +4,7 @@ A local dashboard for your home farm, contract farms, co-op partners, and accoun
 
 This repository is the app, with synthetic demo data. **No player's account, saved game, EID, or recorded history is included.** Each player connects their own EID locally after starting it.
 
-![Synthetic demo of Farm Observatory](docs/demo-overview.png)
+![Synthetic demo of Farm Observatory](docs/demo-redesign.jpg)
 
 ## Start on a Mac
 
@@ -45,15 +45,17 @@ Then open http://localhost:8891. The port is local to that computer; it is not a
 ## What it shows
 
 - Home-farm population, habitat occupancy, actual purchased-upgrade rates, equipped artifacts, and active boosts.
+- An expandable attention count for your shipping limits, contract risks and stale readings, with links to the relevant details.
 - All active contracts at once, next-milestone ETAs with local completion times, delivered-egg milestones, and sortable co-op members.
 - Final-goal pace badges, required production rate, finish margin, milestone rewards, and sortable member production bottlenecks.
+- Switchable blue/red population and reported egg-delivery-rate history, plus each member’s share of team production.
 - Blue/red population comparisons, recorded habitat capacity, occupancy bars, and **Habs full** badges.
 - Account counters, selectable history ranges, exact saved values, and CSV export.
 - Refresh/pause controls, 60/120/300-second collection, and explicit local-data deletion.
 
 “Live” means checking the latest uploaded game data. The dashboard cannot force a game sync. Reported values and conditional forecasts are labeled separately. Read [features and accuracy limits](docs/FEATURES.md) for details.
 
-![Synthetic contract pace cards, required rates and milestone estimates](docs/demo-contracts.png)
+![Synthetic contract details and milestones](docs/demo-milestones.jpg)
 
 ## Privacy
 
@@ -82,7 +84,7 @@ All automated tests use synthetic fixtures and temporary/in-memory databases. CI
 npm run release:zip
 ```
 
-The archive goes into the ignored `releases/` directory. The release checker rejects runtime data, local machine paths, likely credentials, and EIDs other than the explicitly synthetic fixtures. Always review a release before sharing it.
+The archive goes into the ignored `releases/` directory. The release checker rejects runtime data, local machine paths, likely credentials, and any complete EID in a file or filename. Always review a release before sharing it.
 
 `DASHBOARD_DATA` can override the database path for isolated development. `DASHBOARD_PORT` changes the loopback port. The demo launcher always selects its separate demo database.
 

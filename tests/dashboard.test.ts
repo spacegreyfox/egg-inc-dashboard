@@ -5,14 +5,14 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { proto, decodeResponse, GameClient, UpstreamError, type Raw, type EggClient } from '../server/api.ts';
-import { makeBackup, makeCoop } from '../server/demo.ts';
+import { demoPlayer, makeBackup, makeCoop } from '../server/demo.ts';
 import { normalize, activeContracts, contractIdentity } from '../server/normalize.ts';
 import { farmFromBackup } from '../server/calculations.ts';
 import { Store, csv } from '../server/store.ts';
 import { Collector } from '../server/collector.ts';
 import { createApp } from '../server/app.ts';
 
-const eid='EI0000000000000000',now=1_800_000_000_000;
+const eid=demoPlayer(0),now=1_800_000_000_000;
 const snap=(b=makeBackup(now),time=now)=>normalize(b,new Map(),new Map(),{},eid,time);
 const calculated=(b=makeBackup(now))=>farmFromBackup(b,b.farms[0],0,{},now);
 function fresh(){const b=makeBackup(now);b.artifactsDb.activeArtifactSets=[];b.virtue.eovEarned=[];b.farms[0].commonResearch=[];b.game.epicResearch=[];return b;}
@@ -112,7 +112,7 @@ test('backup failure backs off, retains prior stats, honors Retry-After',async()
 });
 test('pause and account replacement isolate data, including an in-flight request',async()=>{
  const db=new Store(':memory:');let release!:(v:Raw)=>void;const c=new Collector(db,client({backup:()=>new Promise(resolve=>release=resolve)}),()=>now);
- try{c.configure({eid,interval:60,paused:false});const pending=c.refresh();c.configure({eid:'EI1111111111111111',interval:60,paused:true},true);release(makeBackup(now));await pending;assert.equal(c.view().snapshot,null);assert.equal(c.view().status.paused,true);assert.equal(await c.refresh(),false);c.clear();assert.equal(c.view().status.configured,false);assert.equal(db.history('home','population',0,now).points.length,0);
+ try{c.configure({eid,interval:60,paused:false});const pending=c.refresh();c.configure({eid:demoPlayer(1),interval:60,paused:true},true);release(makeBackup(now));await pending;assert.equal(c.view().snapshot,null);assert.equal(c.view().status.paused,true);assert.equal(await c.refresh(),false);c.clear();assert.equal(c.view().status.configured,false);assert.equal(db.history('home','population',0,now).points.length,0);
  }finally{c.stop();db.close();}
 });
 test('HTTP validates input, protects origin/host, exports and masks EID',async()=>{
