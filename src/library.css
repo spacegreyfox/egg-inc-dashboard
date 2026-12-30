@@ -1,0 +1,227 @@
+.nav-shell nav {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  gap: clamp(14px, 2vw, 28px);
+}
+.nav-shell nav button {
+  flex: none;
+  white-space: nowrap;
+}
+.library {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 12px 42px;
+}
+.library :is(.lib-heading, .lib-tools) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.library .lib-heading {
+  justify-content: space-between;
+}
+.library .lib-columns,
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+.library :is(button, input, select) {
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  background: #15232e;
+  border-radius: 9px;
+  max-width: 100%;
+}
+.library button {
+  cursor: pointer;
+}
+.library :is(.lib-card, .award, .fleet button, .tiers button) {
+  border: 1px solid var(--border);
+  background: #15222c;
+  border-radius: 14px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+  padding: 18px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.library .lib-card {
+  grid-template-columns: minmax(0, 1fr);
+}
+.library strong {
+  font-size: 24px;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.library :is(p, small, span) {
+  line-height: 1.5;
+}
+.library :is(small, .quiet) {
+  font-size: 13px;
+  color: var(--muted);
+}
+.library button:hover,
+.library button[aria-pressed='true'] {
+  border-color: var(--green);
+  color: var(--green);
+  background: #20312c;
+}
+.library :focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.library progress {
+  height: 7px;
+  width: 100%;
+  border: none;
+  accent-color: var(--green);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #31404d;
+}
+.library progress::-webkit-progress-bar {
+  background: #31404d;
+}
+.library progress::-webkit-progress-value {
+  background: var(--green);
+  border-radius: 8px;
+}
+.library .lib-columns > :nth-child(2) progress::-webkit-progress-value {
+  background: #83c6f6;
+}
+.library .family {
+  display: grid;
+  gap: 12px;
+}
+.library .tiers {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.library .tiers button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+}
+.tiers img {
+  height: 76px;
+  width: 76px;
+  object-fit: contain;
+}
+.tiers .dim img {
+  filter: grayscale(1);
+  opacity: 0.52;
+}
+.library dialog {
+  width: min(94vw, 560px);
+  max-height: 86dvh;
+  background: #0e171f;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+}
+.library dialog::backdrop {
+  background: #030a12bb;
+}
+.library dialog > * {
+  margin-bottom: 12px;
+}
+.library .rarity-1 {
+  color: #8ed8ff;
+}
+.library .rarity-2 {
+  color: #db9bff;
+}
+.library .rarity-3 {
+  color: var(--amber);
+}
+.library .fleet {
+  grid-template-columns: repeat(auto-fit, minmax(min(196px, 100%), 1fr));
+}
+.library .breakdown,
+.library-table {
+  overflow: auto;
+  max-height: 390px;
+}
+.library .breakdown > div {
+  display: grid;
+  grid-template-columns: minmax(85px, 32%) 1fr auto;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+.library-table thead {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+.library-table th button {
+  padding: 4px 6px;
+  border: none;
+}
+@media (max-width: 720px) {
+  .library .tiers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .library .tiers button {
+    padding: 12px 6px;
+  }
+  .nav-shell nav {
+    gap: 16px;
+  }
+  .library .breakdown > div {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .library .lib-tools input {
+    width: 100%;
+  }
+}
+.library :is(.lib-tools, .lib-heading) :is(select, input) {
+  width: auto;
+  min-width: 0;
+}
+.library .lib-tools input[type='search'] {
+  flex: 1 1 220px;
+}
+.library .lib-heading select {
+  max-width: 100%;
+}
+@media (max-width: 540px) {
+  .library {
+    gap: 14px;
+  }
+  .library .lib-tools {
+    gap: 8px;
+  }
+  .library .lib-tools select {
+    flex: 1 1 115px;
+    padding: 9px;
+  }
+  .library .lib-card {
+    padding: 14px;
+  }
+  .library .lib-tools .quiet {
+    flex-basis: 100%;
+  }
+  .library .fleet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .library .fleet button {
+    padding: 12px;
+  }
+}

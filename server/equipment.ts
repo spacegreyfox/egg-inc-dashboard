@@ -4,7 +4,7 @@ import { Effects } from '../vendor/effects.ts';
 import { proto, type Raw } from './api.ts';
 import type { Equipment } from '../shared/types.ts';
 
-function getItemFromSpec(spec: any, proto: any): T.Item {
+export function getItemFromSpec(spec: any, proto: any): T.Item {
 
     spec = { name: 0, level: 0, rarity: 0, ...spec };
 

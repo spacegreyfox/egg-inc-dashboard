@@ -23,7 +23,7 @@ export function releaseFiles() {
 }
 export function inspectReleaseFile(path, content) {
   const issues = [];
-  if (/(^|\/)(data|node_modules|dist|releases|coverage|\.git|\.netlify)(\/|$)|(^|\/)\.env(?:\.|$)|\.(?:sqlite(?:-wal|-shm)?|db|log|csv|zip|pem|key)$|\.DS_Store$/i.test(path)) issues.push('private/runtime file');
+  if (/(^|\/)(data|node_modules|dist|releases|coverage|\.git|\.netlify)(\/|$)|(^|\/)\.env(?:\.|$)|\.(?:sqlite(?:-wal|-shm|\.recovery(?:-wal|-shm)?)?|db|log|csv|zip|pem|key)$|\.DS_Store$/i.test(path)) issues.push('private/runtime file');
   const text = path + '\n' + content.toString('utf8');
   if (/\/(?:Users|home)\/[\w.-]+\//.test(text) || /[A-Za-z]:\\Users\\[^\\]+\\/.test(text)) issues.push('local user path');
   if (/EI[0-9]{16}/i.test(text)) issues.push('literal game ID');

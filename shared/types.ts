@@ -83,6 +83,7 @@ export interface Status {
   demo: boolean;
 }
 export interface Dashboard {
+  revision?:string;
   status: Status;
   snapshot: Snapshot | null;
 }

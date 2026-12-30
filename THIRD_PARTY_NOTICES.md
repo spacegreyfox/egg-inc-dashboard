@@ -35,3 +35,7 @@ Runtime and development dependencies retain their own licenses, distributed thro
 ## Interface assets
 
 The SVGs in `public/icons` are from [Tabler Icons](https://tabler.io/icons) 3.57.0, with adjusted colors and stroke widths. See the [MIT notice](public/icons/tabler-LICENSE.txt). The three decorative contract egg thumbnails are generated illustrations.
+
+## Archive reference data
+
+The local recipe ingredients and ship level requirements in vendor/archive-data.json are extracted from [Wasmegg Carpet artifact data](https://github.com/wasmegg-carpet/egg/blob/5a0848fc61bb018fb1fbe4745c2bd5a0234b973d/lib/artifacts/data.json) and its [configuration](https://github.com/wasmegg-carpet/egg/blob/5a0848fc61bb018fb1fbe4745c2bd5a0234b973d/lib/eiafx-config.json). Ship names and estimated launch point weights follow the same revision of lib/missions.ts and wasmegg/rockets-tracker/src/lib/missions.ts. See vendor/WASMEGG-LICENSE.

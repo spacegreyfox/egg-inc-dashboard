@@ -1,3 +1,4 @@
+import {ingest} from './library.ts';
 import { EventEmitter } from 'node:events';
 import { Store, type Config } from './store.ts';
 import { UpstreamError, type EggClient, type Raw } from './api.ts';
@@ -27,7 +28,9 @@ export class Collector extends EventEmitter {
   }
   view():Dashboard {
     const c=this.store.config();
-    return { status:{configured:!!c,maskedEid:c?'EI••••••••••••'+c.eid.slice(-4):null,interval:c?.interval??60,paused:c?.paused??false,collecting:this.running,lastAttempt:this.lastAttempt,lastSuccess:this.lastSuccess,nextPoll:this.nextPoll,error:this.error,demo:this.demo},snapshot:this.store.get<Snapshot>('latest') };
+    const snapshot=this.store.get<Snapshot>('latest');
+    if(snapshot?.archive) snapshot.archive.runs=[];
+    return { revision:this.store.get<string>("libraryRevision")??undefined,status:{configured:!!c,maskedEid:c?'EI••••••••••••'+c.eid.slice(-4):null,interval:c?.interval??60,paused:c?.paused??false,collecting:this.running,lastAttempt:this.lastAttempt,lastSuccess:this.lastSuccess,nextPoll:this.nextPoll,error:this.error,demo:this.demo},snapshot };
   }
   private publish(){this.emit('update',this.view());}
   private schedule() {
@@ -76,15 +79,18 @@ export class Collector extends EventEmitter {
         if(now<(this.backoff.get(cacheKey)?.until??0)){errors.set(segment,'Retrying this co-op after a temporary API failure.');continue;}
         try {
           const raw=await this.client.coop(c.eid,id,local.coopIdentifier);if(epoch!==this.epoch)return false;
-          const value={raw,checkedAt:this.clock()};coops.set(segment,value);this.store.raw(cacheKey,value);this.backoff.delete(cacheKey);
+          const value={raw,checkedAt:this.clock()};coops.set(segment,value);this.backoff.delete(cacheKey);
         }catch(err){if(epoch!==this.epoch)return false;this.fail(cacheKey,err);errors.set(segment,err instanceof Error?err.message:'Co-op temporarily unavailable.');}
       }
       if(epoch!==this.epoch)return false;
+      const snapshot=normalize(backup,coops,errors,this.metadata,c.eid,this.clock());snapshot.notes.push(...metadataError);
+      this.store.save(snapshot,c.interval,()=>{
+      for(const [segment,value] of coops)this.store.raw('coop:'+segment,value);
       this.store.raw('backup',backup);this.store.raw('metadata',this.metadata);
       const allowed=new Set(['backup','metadata',...activeContracts(backup).map(l=>'coop:'+contractIdentity(l).segment)]);
       for(const row of this.store.db.prepare('SELECT key FROM raw').all())if(!allowed.has(String(row.key)))this.store.db.prepare('DELETE FROM raw WHERE key=?').run(String(row.key));
-      const snapshot=normalize(backup,coops,errors,this.metadata,c.eid,this.clock());snapshot.notes.push(...metadataError);
-      this.store.save(snapshot,c.interval);this.lastSuccess=this.clock();this.store.set('lastSuccess',this.lastSuccess);this.error=null;this.backoff.delete('backup');
+      ingest(this.store,backup,snapshot.at,snapshot);
+      });this.lastSuccess=this.clock();this.store.set('lastSuccess',this.lastSuccess);this.error=null;this.backoff.delete('backup');
       return true;
     }catch(err){
       if(epoch===this.epoch){this.fail('backup',err);this.error=err instanceof Error?err.message:'Collection failed. Last saved stats are still available.';}

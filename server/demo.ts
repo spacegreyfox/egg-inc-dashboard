@@ -35,7 +35,15 @@ export function makeDemoBackup(now = Date.now()): Raw {
   }));
   backup.farms = [backup.farms[0], ...demoContracts.map((definition, index) => ({ ...structuredClone(farm), contractId: definition.id, numChickens: String(6000000000 + index * 1000000000), eggsShipped: index === 2 ? 5e15 : farm.eggsShipped }))];
   backup.game.boosts=['tachyon_prism_blue_big','tachyon_prism_orange','boost_beacon_purple'].map(boostId=>({boostId,count:2}));
-  backup.contracts.archive=[{contractIdentifier:'Early harvest',grade:5,timeAccepted:now/1000-604800,numGoalsAchieved:3,maxFarmSizeReached:1.2e10,evaluation:{status:3,cxp:15400,teamworkScore:1.1}}];
+  backup.contracts.archive=[{contractIdentifier:'Early harvest',grade:5,timeAccepted:1699395200,numGoalsAchieved:3,maxFarmSizeReached:1.2e10,evaluation:{status:3,cxp:15400,teamworkScore:1.1}}];
+  const stamp=1700000000;
+  backup.artifactsDb.inventoryItems.forEach((i:Raw)=>i.quantity=1);
+  backup.artifactsDb.inventoryItems.push({itemId:'3',quantity:4,artifact:{spec:{name:23,level:0,rarity:0}}});
+  backup.artifactsDb.artifactStatus=[{spec:{name:23,level:1},discovered:true,craftable:true,recipeDiscovered:true}];
+  backup.artifactsDb.missionArchive=Array.from({length:16},(_,i)=>({identifier:'flight-'+i,ship:Math.min(10,Math.floor(i/2)+4),level:0,status:i===4?30:25,durationType:i%3,durationSeconds:86400,startTimeDerived:stamp+i*1209600,capacity:72+i,targetArtifact:i%2?23:8,fuel:[{egg:4,amount:1000000}]}));
+  backup.artifactsDb.fuelingMission={ship:9,status:0,fuel:[{egg:4,amount:500000}]};
+  backup.artifactsDb.missionInfos=[{identifier:'sample-flight',ship:10,status:10,level:2,durationType:2,durationSeconds:86400,startTimeDerived:Math.floor(now/86400000)*86400,capacity:118}];
+  for(let i=0;i<9;i++)backup.contracts.archive.push({contractIdentifier:'harvest-'+i%4,contract:{name:['Summer field','First frost','Harvest moon','Solar flare'][i%4],gradeSpecs:[{grade:5,goals:[{},{},{}]}]},timeAccepted:stamp+i*1700000,grade:5,numGoalsAchieved:i===1?2:3,coopContributionFinalized:true,pointsReplay:i>=4,maxFarmSizeReached:3e9+i*1e9,boostsUsed:i%4,coopLastUploadedContribution:(i+1)*6e15});
   return backup;
 }
 export function makeDemoCoop(id: string, now = Date.now()): Raw {

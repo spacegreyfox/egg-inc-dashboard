@@ -107,3 +107,19 @@ Open **Contracts**, select a run and expand **Advanced forecasts** or **Boost pl
 - Prices are standard single-item Golden Egg replacement estimates, excluding bundle discounts. Catalog references include the [Hatchery calculator](https://egginc.revealedgaming.com/Hatchery) and [community boost definitions](https://github.com/wasmegg-carpet/egg/blob/main/lib/farm/boosts.ts). Powerful Tachyon is excluded due to conflicting durations. Token-based contracts use permit slots when the legacy maximum is zero. Verify costs, active event effects and timing in-game before spending.
 
 ![Boost planner with synthetic contract data](docs/demo-planner.png)
+
+## Collection, Space and Career in 1.5
+
+The first launch upgrades SQLite in place. Close older copies of the server first. The upgrade creates a private recovery copy next to the database, checks the saved account and history, and removes the copy after validation. If migration fails, keep the database, WAL and recovery files together, close the app and resolve the reported error before retrying. Never publish these files. Deleting local data or confirming account replacement clears the archive too.
+
+- **Collection** separates verified lifetime discoveries from current ownership. The first import sets a baseline. Later discoveries appear on your next visit. A tier discovery cannot prove which rarity you once owned. A missing earlier variant stays unknown. Select an item to inspect slots, stones, equipment, recipe status and single-craft shortages. Quantities use common items and exclude socketed stones from available materials. Virtue is separate.
+- **Space** shows active missions, fuel, return estimates, fleet levels and launch history. Select a ship to filter the chart and table. Archived flights lack itemized loot. Capacity and targeting are descriptive. Countdown expiry waits for a new report. Star estimates use recorded launch points only and may omit older missions.
+- **Career** lists attempts and personal records. Select two attempts for comparison. Contributions are the last uploaded amounts. Monthly success uses acceptance dates. The headline rate uses the best confirmed outcome per contract. The attempt rate counts confirmed replays individually. Both exclude cancellations and unknown outcomes. Historical grades, targets and evaluations may be missing. Recorded goal counts alone do not prove completion. Local charts require original matching samples.
+
+The archive updates locally while the server runs, including when the browser is closed. It retains previously observed records through later omissions. It cannot reconstruct events or consumed items never present in observed data. Historical results, star estimates and recipe availability may differ from current game rules.
+
+### Demo previews
+
+![Collection encyclopedia using synthetic data](docs/demo-Collection.png)
+![Mission Control using synthetic data](docs/demo-Space.png)
+![Career using synthetic data](docs/demo-Career.png)

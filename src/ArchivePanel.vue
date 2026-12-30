@@ -7,7 +7,7 @@ defineProps<{ archive: Archive }>();
 <template>
   <details class="panel production-details">
     <summary>
-      Contract history <span class="quiet">{{ archive.runs.length }} saved runs</span>
+      Season progress
     </summary>
     <p v-if="archive.season">
       {{ archive.season.name }} · {{ full(archive.season.points) }} CXP ·

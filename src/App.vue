@@ -10,6 +10,7 @@ import ContractSummary from './ContractSummary.vue';
 import MilestoneEta from './MilestoneEta.vue';
 import ContractPace from './ContractPace.vue';
 import ContractPlanner from './ContractPlanner.vue';
+import LibraryPage from './LibraryPage.vue';
 import ArchivePanel from './ArchivePanel.vue';
 import ProductionDetails from './ProductionDetails.vue';
 import {
@@ -30,6 +31,7 @@ const pages = {
   overview: 'Overview',
   home: 'Home farm',
   contracts: 'Contracts',
+  collection:'Collection', space:'Space', career:'Career',
   stats: 'Stats',
   history: 'History',
   settings: 'Settings',
@@ -336,6 +338,7 @@ watch(series, () => {
     metricKey.value = series.value[0]!.key;
 });
 watch(page, () => {
+  void nextTick(()=>document.querySelector('nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'}));
   if (['overview', 'history'].includes(page.value)) void loadHistory();
 });
 let events: EventSource | undefined, tick: ReturnType<typeof setInterval> | undefined;
@@ -382,7 +385,7 @@ onBeforeUnmount(() => {
         </button>
         <nav v-if="status?.configured" aria-label="Main navigation">
           <button
-            v-for="key in ['overview', 'home', 'contracts', 'stats', 'history'] as const"
+            v-for="key in ['overview', 'home', 'contracts', 'collection','space','career','stats', 'history'] as const"
             :key="key"
             :aria-current="page === key ? 'page' : undefined"
             @click="page = key"
@@ -852,11 +855,13 @@ onBeforeUnmount(() => {
             </section>
           </template>
         </template>
+        <LibraryPage v-else-if="page==='collection'||page==='space'||page==='career'" :section="page" :revision="state?.revision" :now="now" :stale="!connected||!!status?.paused||!!status?.error||!snap?.backupAt||now-snap.backupAt>Math.max(300000,(status?.interval??60)*2000)" />
         <template v-else-if="page === 'stats'">
+          <button class="button" @click="page='career'">View career analytics →</button>
           <p class="quiet" :title="date(snap?.backupAt)">
             Lifetime totals · backup {{ age(snap?.backupAt, now) }}
           </p>
-          <ArchivePanel v-if="snap?.archive" :archive="snap.archive"/>
+          <ArchivePanel v-if="snap?.archive?.season" :archive="snap.archive"/>
           <section v-for="group in statGroups(snap?.stats ?? {})" :key="group.title" class="metric-group">
             <h2>{{ group.title }}</h2>
             <div class="metrics-grid">

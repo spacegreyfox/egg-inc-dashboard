@@ -1,3 +1,4 @@
+import {library,runChart} from './library.ts';
 import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,16 @@ export async function createApp(collector:Collector,port=8890) {
     if(!req.url.startsWith('/api/'))reply.header('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'");
   });
   app.setErrorHandler((err,_req,reply)=>{const code=(err as {statusCode?:number}).statusCode??500;reply.code(code).send({error:code<500 ? 'Invalid request. Check your entries.' : 'The local server could not finish this request.'});});
+  app.get<{Params:{section:string}}>('/api/library/:section',async(req,reply)=>{
+    const key=req.params.section;
+    if(key!=='collection'&&key!=='space'&&key!=='career')return reply.code(404).send({error:'Unknown section'});
+    return library(collector.store,key);
+  });
+  app.get<{Params:{id:string}}>('/api/runs/:id',async req=>runChart(collector.store,req.params.id));
+  app.post<{Body:{revision:string}}>('/api/visited',async req=>{
+    if(req.body?.revision && req.body.revision===collector.store.get('libraryRevision'))collector.store.set('visited',Date.now());
+    return {ok:true};
+  });
   app.get('/api/dashboard',async()=>collector.view());
   app.post<{Body:{eid?:string;interval?:number;paused?:boolean;replace?:boolean}}>('/api/account',async(req,reply)=>{
     const old=collector.store.config(), b=req.body??{};

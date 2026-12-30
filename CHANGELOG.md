@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Added Collection with separate lifetime and current completion, discovery tracking, inventory details and 99 reference recipes.
+- Added Space with active missions, fuel, fleet progression and searchable launch analytics.
+- Added Career with two completion rates, performance charts, personal records and side-by-side attempts.
+- Upgraded SQLite to version 2 with local archive storage and migration checks. Added on-demand local archive views without new calls to game servers.
+
 ## 1.4.0
 
 - Added contract forecasts and a read-only boost planner with inventory, token waits, custom scenarios and three strategy rankings.

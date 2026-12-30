@@ -1,3 +1,5 @@
+import {migrate} from './migrate.ts';
+import {ingest} from './library.ts';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, chmodSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -11,18 +13,22 @@ export class Store {
     if (path !== ':memory:') mkdirSync(dirname(path),{recursive:true,mode:0o700});
     this.db = new DatabaseSync(path);
     if (path !== ':memory:') chmodSync(path,0o600);
-    this.db.exec(`PRAGMA journal_mode=WAL; PRAGMA user_version=1;
-      CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS samples (id INTEGER PRIMARY KEY, entity TEXT NOT NULL, segment TEXT NOT NULL, collected INTEGER NOT NULL, observed INTEGER NOT NULL, fingerprint TEXT NOT NULL, payload TEXT NOT NULL, gap INTEGER NOT NULL);
-      CREATE INDEX IF NOT EXISTS samples_lookup ON samples(entity, observed);
-      CREATE TABLE IF NOT EXISTS raw (key TEXT PRIMARY KEY, payload TEXT NOT NULL);`);
+    try{
+      migrate(this.db,path);
+      this.db.exec('PRAGMA journal_mode=WAL');
+      const saved=this.rawValue('backup');
+      if(saved && !this.get('libraryRevision')){
+        this.db.exec('BEGIN');
+        try{ingest(this,saved,Date.now());this.db.exec('COMMIT')}catch(e){this.db.exec('ROLLBACK');throw e}
+      }
+    }catch(e){this.db.close();throw e}
   }
   get<T>(key:string):T|null { const row = this.db.prepare('SELECT value FROM settings WHERE key=?').get(key); return row ? JSON.parse(String(row.value)) : null; }
   set(key:string,value:any) { this.db.prepare('INSERT OR REPLACE INTO settings VALUES (?,?)').run(key,JSON.stringify(value)); }
   config() { return this.get<Config>('account'); }
   raw(key:string,value:any) { this.db.prepare('INSERT OR REPLACE INTO raw VALUES (?,?)').run(key,JSON.stringify(value)); }
   rawValue(key:string):any { const r=this.db.prepare('SELECT payload FROM raw WHERE key=?').get(key);return r?JSON.parse(String(r.payload)):null; }
-  clear() { this.db.exec('BEGIN; DELETE FROM settings; DELETE FROM samples; DELETE FROM raw; COMMIT; PRAGMA wal_checkpoint(TRUNCATE); VACUUM;'); }
+  clear() { this.db.exec('BEGIN; DELETE FROM records; DELETE FROM settings; DELETE FROM samples; DELETE FROM raw; COMMIT; PRAGMA wal_checkpoint(TRUNCATE); VACUUM;'); }
   trends(snapshot:Snapshot) {
     const query=this.db.prepare('SELECT observed,payload,gap FROM samples WHERE entity=? AND segment=? AND observed>=? AND observed<=? ORDER BY observed DESC,id DESC LIMIT 12');
     for(const c of snapshot.contracts) for(const m of c.members) {
@@ -35,7 +41,7 @@ export class Store {
       });
     }
   }
-  save(snapshot: Snapshot, interval: number) {
+  save(snapshot: Snapshot, interval: number, persist?:()=>void) {
     const previous = this.get<Snapshot>('latest');
     const continuity = this.get<Record<string,Continuity>>('sample-continuity') ?? {};
     this.db.exec('BEGIN');
@@ -67,6 +73,7 @@ export class Store {
         insert(`contract:${c.id}`,c.segment,c.metrics,!c.error);
         for (const m of c.members) insert(`member:${c.id}:${m.id}`,c.segment,m.metrics,!c.error,c.checkedAt);
       }
+      persist?.();
       this.trends(snapshot);
       this.set('sample-continuity',continuity);
       this.set('latest',snapshot); this.db.exec('COMMIT');
