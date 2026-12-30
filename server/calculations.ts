@@ -21,7 +21,7 @@ const compatibilityEpicIds = new Set(['epic_silo_quality', 'warp_shift']);
 export function farmFromBackup(backup: Raw, farm: Raw, index: number, metadata: Raw, now: number): Farm {
   const at = timestamp(farm.lastStepTime) ?? timestamp(backup.approxTime);
   const local = backup.contracts?.contracts?.find((c: Raw) => (c.contract?.identifier ?? c.contractIdentifier) === farm.contractId);
-  const spec = local?.contract;
+  const spec = local?.contract ?? metadata.contracts?.contracts?.find((item:Raw)=>item.identifier===farm.contractId);
   const grade = spec?.gradeSpecs?.find((g: Raw) => g.grade === local.grade);
   const custom = [...(metadata.contracts?.customEggs ?? []), ...customEggs].find((e: Raw) => e.identifier === (spec?.customEggId ?? local?.customEggId));
   const cr = levels(farm.commonResearch), er = levels(backup.game?.epicResearch);
@@ -82,6 +82,7 @@ export function farmFromBackup(backup: Raw, farm: Raw, index: number, metadata: 
   const boostIssue=unknownBoosts.length ? `Unsupported active boost: ${unknownBoosts.join(', ')}. Hatchery rates and growth estimates are unavailable.` : undefined;
   const knownBoosts = !boostIssue;
   if(boostIssue)notes.push(boostIssue);
+  const baseHatch = ihr * (1 + .1 * level('int_hatch_calm',true));
   ihr *= (tachyon || 1) * (tachyon ? (beacon || 1) * afx.boost_mult : 1);
   const ihrAway = ihr * (1 + .1 * level('int_hatch_calm',true));
   let lay = population == null || !valid ? null : population * (2 / 60) * multiplier('egg_laying_rate') * afx.laying_rate * buff(4);
@@ -115,5 +116,7 @@ export function farmFromBackup(backup: Raw, farm: Raw, index: number, metadata: 
   const forecast = valid && knownBoosts && population != null && capacity != null && allHabsHaveSpace && at != null && horizon > now ? { population,capacity,rate:ihrAway*purchased,at,until:horizon } : null;
   const id = farm.farmType === 2 ? 'home' : `farm:${farm.contractId ?? index}`;
   const segment = id === 'home' ? `home:${backup.stats?.numPrestiges ?? '?'}:${farm.eggType}` : `${id}:${local?.timeAccepted ?? '?'}`;
-  return { id,segment,name: id === 'home' ? 'Home farm' : spec?.name ?? 'Contract farm',egg:eggName(farm.eggType,custom?.name ?? spec?.customEggId),at,metrics,artifacts,boosts,forecast,notes };
+  const hatchery = valid && knownBoosts && purchased && siloSeconds>0 && (allHabsHaveSpace || population===capacity)
+    ? {base:baseHatch*purchased,effect:afx.boost_mult,duration:afx.boost_duration_mult,siloSeconds} : undefined;
+  return { hatchery,id,segment,name: id === 'home' ? 'Home farm' : spec?.name ?? 'Contract farm',egg:eggName(farm.eggType,custom?.name ?? spec?.customEggId),at,metrics,artifacts,boosts,forecast,notes };
 }

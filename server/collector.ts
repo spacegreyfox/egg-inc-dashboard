@@ -22,7 +22,7 @@ export class Collector extends EventEmitter {
         const error=previous.contracts.find(c=>c.id===id)?.error;if(error)errors.set(segment,error);
       }
       const updated=normalize(backup,coops,errors,store.rawValue('metadata')??{},account.eid,previous.at);
-      updated.notes.push(...previous.notes);store.set('latest',updated);
+      store.trends(updated);updated.notes.push(...previous.notes);store.set('latest',updated);
     }catch {this.error='The cached save could not be recalculated. Waiting for the next successful game check.';}
   }
   view():Dashboard {

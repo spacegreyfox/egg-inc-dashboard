@@ -34,6 +34,8 @@ export function makeDemoBackup(now = Date.now()): Raw {
     coopSimulationEndTime: definition.duration == null ? undefined : now / 1000 + definition.duration,
   }));
   backup.farms = [backup.farms[0], ...demoContracts.map((definition, index) => ({ ...structuredClone(farm), contractId: definition.id, numChickens: String(6000000000 + index * 1000000000), eggsShipped: index === 2 ? 5e15 : farm.eggsShipped }))];
+  backup.game.boosts=['tachyon_prism_blue_big','tachyon_prism_orange','boost_beacon_purple'].map(boostId=>({boostId,count:2}));
+  backup.contracts.archive=[{contractIdentifier:'Early harvest',grade:5,timeAccepted:now/1000-604800,numGoalsAchieved:3,maxFarmSizeReached:1.2e10,evaluation:{status:3,cxp:15400,teamworkScore:1.1}}];
   return backup;
 }
 export function makeDemoCoop(id: string, now = Date.now()): Raw {
@@ -42,15 +44,20 @@ export function makeDemoCoop(id: string, now = Date.now()): Raw {
   raw.secondsRemaining = definition.duration;
   if (id === 'sunrise-shift-demo') {
     raw.totalAmount = 6e14;
-    raw.contributors.forEach((member: Raw, index: number) => { member.contributionRate = (5e16 - 6e14) / (43200 * .95) / 3; member.contributionAmount = 2e14; member.productionParams.farmPopulation = 6000000000; if (index) member.userName = ['','Dawn','Sunny'][index]; });
+    raw.contributors.forEach((member: Raw, index: number) => { member.contributionRate = (5e16 - 6e14) / (43200 * 1.025) / 3; member.contributionAmount = 2e14; member.productionParams.farmPopulation = 6000000000; if (index) member.userName = ['','Dawn','Sunny'][index]; });
   } else if (id === 'quiet-harbor-demo') {
     raw.totalAmount = 1e15; raw.contributors.forEach((member: Raw, index: number) => { member.contributionRate = 0; member.contributionAmount = 1e15 / 3; if (index) member.userName = ['','Sailor','Pebble'][index]; });
   }
   raw.contributors.forEach((member: Raw, index: number) => {
+    member.boostTokensSpent=index*2;
+    member.soulPower=12+index;
+    member.buffHistory=[{eggLayingRate:1.08,earnings:1.2}];
+    member.farmInfo.silosOwned=10;
     const population = member.productionParams.farmPopulation;
     const rate = member.contributionRate;
     member.productionParams.elr = rate / population;
     member.productionParams.sr = rate * (index===0 ? .8 : index===1 ? 1.2 : 1);
+    if(id==='sunrise-shift-demo' && index===0)member.productionParams.sr=rate*2;
     if (index===2) delete member.productionParams.sr;
   });
   return raw;

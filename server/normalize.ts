@@ -1,3 +1,4 @@
+import {archiveOf,plannerOf} from './insights.ts';
 import { type Raw } from './api.ts';
 import { farmFromBackup, metric, num, timestamp } from './calculations.ts';
 import { equipment } from './equipment.ts';
@@ -39,20 +40,39 @@ export function normalize(backup: Raw, coops: Map<string, {raw: Raw; checkedAt: 
       const positive = (value: any) => value === '' || num(value) == null || num(value)! < 0 ? null : num(value);
       const elr = positive(p.elr), population = positive(p.farmPopulation);
       const laying = elr != null && population != null ? elr * population : null;
-      return { id: createHash('sha256').update(String(c.uuid ?? c.userId ?? c.userName)).digest('hex').slice(0,16), name: c.userName ?? 'Unnamed farmer', me: c.userId === eid || c.userId === local.coopUserId,
+      const buff=c.buffHistory?.at(-1);
+      const bonus=(v:unknown)=>num(v)==null?null:(Number(v)-1)*100;
+      const info=c.farmInfo;
+      const siloLevel=info?.epicResearch?.find((r:Raw)=>r.id==='silo_capacity')?.level??0;
+      const offset=num(info?.timestamp);
+      const estimatedAt=offset!=null&&offset<0&&offset>=-604800?cached!.checkedAt+offset*1000:undefined;
+      const reportTime=time??estimatedAt;
+      const growthSeconds=reportTime && info?.silosOwned && !info.activeBoosts?.length ?
+        Math.max(0,info.silosOwned*(3600+360*siloLevel)-(cached!.checkedAt-reportTime)/1000):undefined;
+      return { estimatedAt,growthSeconds,id: createHash('sha256').update(String(c.uuid ?? c.userId ?? c.userName)).digest('hex').slice(0,16), name: c.userName ?? 'Unnamed farmer', me: c.userId === eid || (!!local.coopUserId && c.userId === local.coopUserId),
         artifacts: equipment(c.farmInfo?.equippedArtifacts ?? []).items,
         metrics: {
+          spent:metric('Tokens spent',c.boostTokensSpent,'tokens','reported',time),
+          teamLaying:metric('Team laying bonus',bonus(buff?.eggLayingRate),'%','calculated',time),
+          teamEarnings:metric('Team earnings bonus',bonus(buff?.earnings),'%','calculated',time),
+          activeCount:metric('Active boosts',info ? info.activeBoosts?.length??0 : null,'boosts','reported',time),
           contribution:metric('Delivered',c.contributionAmount,'eggs','reported',time),
           rate:metric('Reported delivery rate',c.contributionRate,'eggs/s','reported',time),
           population:metric('Population',p.farmPopulation,'chickens','reported',time),
           capacity:metric('Habitat capacity',p.farmCapacity,'chickens','reported',time),
-          tokens:metric('Tokens',c.boostTokens,'tokens','reported',time),
+          tokens:metric('Tokens',c.boostTokens??info?.boostTokensOnHand,'tokens','reported',time),
           layingPerChicken:metric('Laying rate per chicken',elr,'eggs/s/chicken','reported',time),
           laying:metric('Total laying rate',laying,'eggs/s','calculated',time,'Reported per-chicken laying rate multiplied by reported population.'),
           shipping:metric('Shipping capacity',positive(p.sr),'eggs/s','reported',time),
         },
       };
     });
+    const powers=(raw?.contributors??[]).map((c:Raw)=>num(c.soulPower)) as (number|null)[];
+    const mine=powers[members.findIndex(m=>m.me)];
+    const best=powers.length && powers.every(v=>v!=null)?Math.max(...powers as number[]):null;
+    const multiplier=mine!=null && best!=null?(1+10**best)/(1+10**mine):NaN;
+    const mirror=Number.isFinite(multiplier)?{name:members[powers.indexOf(best)]!.name,multiplier}:undefined;
+    const planner=plannerOf(g,backup.farms?.find((f:Raw)=>f.contractId===id),definition);
     // No co-op status exists yet for a solo / not-yet-joined farm.
     const observed = raw ? cached!.checkedAt : farm?.at ?? at;
     const total = raw ? num(raw.totalAmount) : num(farm?.metrics.eggsShipped?.value);
@@ -63,7 +83,7 @@ export function normalize(backup: Raw, coops: Map<string, {raw: Raw; checkedAt: 
     const target = goals.at(-1);
     const secondsToGoal = total != null && target != null && rate != null && rate > 0 ? Math.max(0,(target-total)/rate) : null;
     return {
-      id,segment,name:definition.name ?? id,coop:local.coopIdentifier || null,grade:['—','C','B','A','AA','AAA'][raw?.grade ?? local.grade ?? 0] ?? '—',
+      planner,mirror,id,segment,name:definition.name ?? id,coop:local.coopIdentifier || null,grade:['—','C','B','A','AA','AAA'][raw?.grade ?? local.grade ?? 0] ?? '—',
       at:raw ? null : observed, checkedAt:cached?.checkedAt ?? null,endsAt,goals,goalRewards,members,error:errors.get(segment) ?? null,
       metrics:{
         delivered:metric('Reported delivered eggs',total,'eggs','reported',observed),
@@ -73,5 +93,5 @@ export function normalize(backup: Raw, coops: Map<string, {raw: Raw; checkedAt: 
       },
     };
   });
-  return {at:now,backupAt:at,name:backup.userName || 'Your farm',stats,home:farms.find(f=>f.id === 'home') ?? null,farms,contracts,notes:[]};
+  return {archive:archiveOf({...backup.contracts,lastCpi:metadata.contractPlayerInfo??backup.contracts?.lastCpi},metadata.contracts?.currentSeason),at:now,backupAt:at,name:backup.userName || 'Your farm',stats,home:farms.find(f=>f.id === 'home') ?? null,farms,contracts,notes:[]};
 }

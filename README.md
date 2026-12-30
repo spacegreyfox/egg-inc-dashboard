@@ -95,3 +95,15 @@ An unofficial community companion, not affiliated with or endorsed by Auxbrain. 
 Research formulas and tables draw on [Wasmegg Carpet](https://github.com/wasmegg-carpet/egg). Protocol, artifact lookup code, and images were adapted from [EI Coop Assistant](https://github.com/Kaylier/ei-coop-assistant). Request envelope behavior was informed by [ei_worker](https://github.com/tylertms/ei_worker).
 
 See [third-party notices](THIRD_PARTY_NOTICES.md) and [LICENSE](LICENSE) for attribution and license boundaries.
+
+## Co-op insights in 1.4
+
+Open **Contracts**, select a run and expand **Advanced forecasts** or **Boost planner** under the chart. **Production details** shows team effects, equipped Deflectors, token spending, recent changes and the estimated Soul Mirror earnings multiplier. **Stats → Contract history** lists archived runs. Scores require completed evaluations. Season rewards require a matching season, starting grade and confirmed points.
+
+- The pace badge and flags still use reported data. The forecast assumes your current offline hatchery setup with no future check-ins. Your delivery stops at estimated silo expiry. It treats current team buffs as constant. Reported farm ages inferred from negative offsets are marked as estimates.
+- Conservative holds teammate rates steady. Expected adds growth only for members with capacity, shipping headroom, a known silo window and four recent, uninterrupted, unboosted readings with positive slopes within 25% of the lowest. Extra teammate production ends at the silo limit. The threshold is a heuristic. Check-ins, unseen boosts and changing equipment can change the result.
+- If the expected forecast alone succeeds, review the lowest-cost conservative backup before its estimated start time. Rankings compare supported combinations started together at the earliest feasible time. An activation assumes no additional gameplay benefit from opening the game. The latest backup start uses a minute grid. Projections never claim rewards, spend items or affect history.
+- Custom choices are held in the tab per active run. The planner shows hypothetical shortages. Stale readings suppress recommendations. Sync in-game if a farm backup is too old. Solo and waiting farms need reported production before forecasts appear.
+- Prices are standard single-item Golden Egg replacement estimates, excluding bundle discounts. Catalog references include the [Hatchery calculator](https://egginc.revealedgaming.com/Hatchery) and [community boost definitions](https://github.com/wasmegg-carpet/egg/blob/main/lib/farm/boosts.ts). Powerful Tachyon is excluded due to conflicting durations. Token-based contracts use permit slots when the legacy maximum is zero. Verify costs, active event effects and timing in-game before spending.
+
+![Boost planner with synthetic contract data](docs/demo-planner.png)

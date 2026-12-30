@@ -9,6 +9,8 @@ import ContractGoals from './ContractGoals.vue';
 import ContractSummary from './ContractSummary.vue';
 import MilestoneEta from './MilestoneEta.vue';
 import ContractPace from './ContractPace.vue';
+import ContractPlanner from './ContractPlanner.vue';
+import ArchivePanel from './ArchivePanel.vue';
 import ProductionDetails from './ProductionDetails.vue';
 import {
   lastContractCheck,
@@ -55,6 +57,7 @@ const snap = computed(() => state.value?.snapshot),
 const occupancy = computed(() =>
   habitatStatus(home.value?.metrics.population?.value, home.value?.metrics.capacity?.value),
 );
+const drafts = ref<Record<string,{items:string[],delay:number}>>({});
 const productionOpen = ref(false);
 const attention = computed(() => attentionItems(state.value, connected.value, now.value));
 const selectedContract = ref(''),
@@ -64,6 +67,8 @@ const contract = computed(() => contracts.value.find((c) => c.segment === select
 watch(
   contracts,
   (value) => {
+    for(const key of Object.keys(drafts.value)) if(!value.some(c=>c.segment===key)) delete drafts.value[key];
+    for(const c of value) drafts.value[c.segment]??={items:[],delay:0};
     selectedContract.value = selectedContractRun(value, selectedContract.value);
   },
   { immediate: true },
@@ -737,6 +742,7 @@ onBeforeUnmount(() => {
                 :farm="snap?.farms.find((f) => f.id === `farm:${contract?.id}`)"
                 @history="showComparisonHistory"
               />
+              <ContractPlanner v-if="drafts[contract.segment]" :contract="contract" :draft="drafts[contract.segment]" :context="estimateContext" :farm="snap?.farms.find(f=>f.id==='farm:'+contract?.id)" />
               <section class="panel table-panel">
                 <div class="panel-heading">
                   <div>
@@ -850,6 +856,7 @@ onBeforeUnmount(() => {
           <p class="quiet" :title="date(snap?.backupAt)">
             Lifetime totals · backup {{ age(snap?.backupAt, now) }}
           </p>
+          <ArchivePanel v-if="snap?.archive" :archive="snap.archive"/>
           <section v-for="group in statGroups(snap?.stats ?? {})" :key="group.title" class="metric-group">
             <h2>{{ group.title }}</h2>
             <div class="metrics-grid">

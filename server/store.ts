@@ -23,6 +23,18 @@ export class Store {
   raw(key:string,value:any) { this.db.prepare('INSERT OR REPLACE INTO raw VALUES (?,?)').run(key,JSON.stringify(value)); }
   rawValue(key:string):any { const r=this.db.prepare('SELECT payload FROM raw WHERE key=?').get(key);return r?JSON.parse(String(r.payload)):null; }
   clear() { this.db.exec('BEGIN; DELETE FROM settings; DELETE FROM samples; DELETE FROM raw; COMMIT; PRAGMA wal_checkpoint(TRUNCATE); VACUUM;'); }
+  trends(snapshot:Snapshot) {
+    const query=this.db.prepare('SELECT observed,payload,gap FROM samples WHERE entity=? AND segment=? AND observed>=? AND observed<=? ORDER BY observed DESC,id DESC LIMIT 12');
+    for(const c of snapshot.contracts) for(const m of c.members) {
+      const end=c.checkedAt??snapshot.at;
+      m.trend=query.all(`member:${c.id}:${m.id}`,c.segment,end-3600000,end).reverse().map(r=>{
+        const metrics:Metrics=JSON.parse(String(r.payload));
+        const value=(k:string)=>metrics[k]?.value==null?null:Number(metrics[k].value);
+        return {time:Number(r.observed),gap:!!r.gap,population:value('population'),delivered:value('contribution'),
+          boosted:value('activeCount')==null?null:!!value('activeCount')};
+      });
+    }
+  }
   save(snapshot: Snapshot, interval: number) {
     const previous = this.get<Snapshot>('latest');
     const continuity = this.get<Record<string,Continuity>>('sample-continuity') ?? {};
@@ -55,6 +67,7 @@ export class Store {
         insert(`contract:${c.id}`,c.segment,c.metrics,!c.error);
         for (const m of c.members) insert(`member:${c.id}:${m.id}`,c.segment,m.metrics,!c.error,c.checkedAt);
       }
+      this.trends(snapshot);
       this.set('sample-continuity',continuity);
       this.set('latest',snapshot); this.db.exec('COMMIT');
     } catch(err) { this.db.exec('ROLLBACK');throw err; }

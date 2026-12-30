@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- Added contract forecasts and a read-only boost planner with inventory, token waits, custom scenarios and three strategy rankings.
+- Added teammate growth checks, team bonuses, activity, estimated Soul Mirror earnings and archived contract results with conditional season progress.
+- Reused the existing collector, local history and dashboard API. No database migration or new game requests.
+
 ## 1.3.0
 
 - Redesigned all six pages with top navigation, compact contract rows, collapsible alerts and a full-width home growth chart. Home farm contains habitat and offline details, Stats groups lifetime totals, and History expands to show exact observations.
